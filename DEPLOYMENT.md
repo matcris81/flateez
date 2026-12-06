@@ -32,10 +32,10 @@ Push to `main`. Progress shows in the repo's **Actions** tab.
 ```bash
 export AWS_PROFILE=flattey AWS_REGION=ap-southeast-2
 aws cloudformation deploy --stack-name flateez --template-file infra/flateez.yml \
-  --capabilities CAPABILITY_NAMED_IAM --parameter-overrides DesiredCount=1
+  --capabilities CAPABILITY_NAMED_IAM
 ```
 
-Always pass `DesiredCount=1`. The template defaults to 0, which is only for the very first deploy before any image exists.
+`DesiredCount` defaults to 1. Pass `--parameter-overrides DesiredCount=0` to switch the site off.
 
 ## Demo data
 

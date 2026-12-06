@@ -11,9 +11,9 @@ Parameters:
     Description: Tag of the app image in ECR. The GitHub workflow pushes both the commit SHA and "latest".
   DesiredCount:
     Type: Number
-    Default: 0
+    Default: 1
     AllowedValues: [0, 1]
-    Description: Keep at 0 until the first image has been pushed, then set to 1. Only 1 task is supported because MongoDB data is single-writer.
+    Description: Number of running tasks. Use 0 only to switch the site off. More than 1 is not supported because MongoDB data is single-writer.
   GitHubRepo:
     Type: String
     Default: matcris81/flateez
