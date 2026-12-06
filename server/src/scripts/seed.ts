@@ -8,15 +8,16 @@ import { Property } from '../models/Property.js';
 
 dotenv.config();
 
-// Demo data set in Auckland. Address mapping: city = suburb, state = city.
+// Demo data set in Auckland, Wellington and Otago. Address mapping: city = suburb, state = city.
 // Prices are per month (weekly rent x 52 / 12); squareFeet holds floor area in m².
-const auckland = (street: string, suburb: string, postcode: string) => ({
+const nz = (street: string, suburb: string, city: string, postcode: string) => ({
   street,
   city: suburb,
-  state: 'Auckland',
+  state: city,
   zipCode: postcode,
   country: 'New Zealand'
 });
+const auckland = (street: string, suburb: string, postcode: string) => nz(street, suburb, 'Auckland', postcode);
 
 export const seedDemoData = async () => {
   await User.deleteMany({});
@@ -52,6 +53,24 @@ export const seedDemoData = async () => {
       lastName: 'Tane',
       phone: '021 555 0103',
       bio: 'Family-owned rentals in Onehunga and Mt Eden. We like long-term tenants.'
+    },
+    {
+      email: 'hemi.landlord@example.com',
+      password: hashedPassword,
+      userType: 'landlord',
+      firstName: 'Hemi',
+      lastName: 'Parata',
+      phone: '021 555 0104',
+      bio: 'A few well-kept places around central Wellington and the south coast. Double glazing is non-negotiable.'
+    },
+    {
+      email: 'fiona.landlord@example.com',
+      password: hashedPassword,
+      userType: 'landlord',
+      firstName: 'Fiona',
+      lastName: 'McLeod',
+      phone: '021 555 0105',
+      bio: 'Dunedin born and bred. Student flats in North Dunedin, plus a couple of places in Queenstown.'
     }
   ]);
   console.log('Created landlords');
@@ -438,6 +457,112 @@ export const seedDemoData = async () => {
       ],
       available: true,
       availableFrom: new Date('2026-01-17')
+    },
+    {
+      landlordId: landlords[3]._id,
+      title: 'Cuba Quarter 1-Bed Apartment',
+      description: 'Warm, double-glazed one-bedroom apartment a block from Cuba Street. Heat pump, fibre and a sunny balcony. Walk to Te Papa, the waterfront and most offices in the CBD.',
+      address: nz('4/112 Taranaki Street', 'Te Aro', 'Wellington', '6011'),
+      price: 2250,
+      bedrooms: 1,
+      bathrooms: 1,
+      squareFeet: 50,
+      propertyType: 'apartment',
+      amenities: ['Heat pump', 'Double glazing', 'Fibre internet', 'Balcony'],
+      images: [
+        'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80',
+        'https://images.unsplash.com/photo-1554995207-c18c203602cb?w=800&q=80'
+      ],
+      available: true
+    },
+    {
+      landlordId: landlords[3]._id,
+      title: 'Kelburn Flat with Harbour Views',
+      description: 'Three-bedroom flat on the hill above the Botanic Garden, five minutes walk to Victoria University and the cable car. Big lounge looking over the harbour, HRV system and a sheltered deck.',
+      address: nz('21 Upland Road', 'Kelburn', 'Wellington', '6012'),
+      price: 3380,
+      bedrooms: 3,
+      bathrooms: 1,
+      squareFeet: 105,
+      propertyType: 'house',
+      amenities: ['Harbour views', 'Deck', 'Ventilation system', 'Laundry'],
+      images: [
+        'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80',
+        'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800&q=80',
+        'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&q=80'
+      ],
+      available: true,
+      availableFrom: new Date('2026-02-01')
+    },
+    {
+      landlordId: landlords[3]._id,
+      title: 'Island Bay Family Home by the Beach',
+      description: 'Four-bedroom bungalow two streets back from the Island Bay beach. Insulated and fully fenced, with a vege garden and a garage. On the number 1 bus route into town.',
+      address: nz('15 The Parade', 'Island Bay', 'Wellington', '6023'),
+      price: 3680,
+      bedrooms: 4,
+      bathrooms: 2,
+      squareFeet: 160,
+      propertyType: 'house',
+      amenities: ['Garage', 'Fenced yard', 'Pet friendly', 'Dishwasher'],
+      images: [
+        'https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=800&q=80',
+        'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=800&q=80'
+      ],
+      available: true
+    },
+    {
+      landlordId: landlords[4]._id,
+      title: '5-Bed Student Flat on Castle Street',
+      description: 'Classic North Dunedin flat, a short walk to the University of Otago. Five double bedrooms, a big shared lounge and a log burner. New heat pump and insulation, meets the Healthy Homes standards.',
+      address: nz('64 Castle Street', 'North Dunedin', 'Dunedin', '9016'),
+      price: 3900,
+      bedrooms: 5,
+      bathrooms: 2,
+      squareFeet: 150,
+      propertyType: 'house',
+      amenities: ['Heat pump', 'Log burner', 'Laundry', 'Bike storage'],
+      images: [
+        'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80',
+        'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=800&q=80'
+      ],
+      available: true,
+      availableFrom: new Date('2026-02-15')
+    },
+    {
+      landlordId: landlords[4]._id,
+      title: 'St Clair 2-Bed by the Esplanade',
+      description: 'Sunny two-bedroom unit a minute from St Clair beach and the hot salt water pool. Off-street parking, heat pump and a small private garden. Twenty minutes on the bus to the Octagon.',
+      address: nz('2/9 Forbury Road', 'St Clair', 'Dunedin', '9012'),
+      price: 2080,
+      bedrooms: 2,
+      bathrooms: 1,
+      squareFeet: 70,
+      propertyType: 'townhouse',
+      amenities: ['Off-street parking', 'Heat pump', 'Garden'],
+      images: [
+        'https://images.unsplash.com/photo-1600573472550-8090b5e0745e?w=800&q=80',
+        'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&q=80'
+      ],
+      available: true
+    },
+    {
+      landlordId: landlords[4]._id,
+      title: 'Lake View Apartment in Frankton',
+      description: 'Modern two-bedroom apartment looking over Lake Wakatipu to the Remarkables. Underfloor heating, a ski locker and secure parking. Ten minutes to Queenstown town centre and the airport.',
+      address: nz('3/18 Frankton Road', 'Frankton', 'Queenstown', '9300'),
+      price: 3250,
+      bedrooms: 2,
+      bathrooms: 2,
+      squareFeet: 85,
+      propertyType: 'apartment',
+      amenities: ['Lake views', 'Underfloor heating', 'Ski locker', 'Secure parking'],
+      images: [
+        'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=80',
+        'https://images.unsplash.com/photo-1600607687644-c7171b42498b?w=800&q=80'
+      ],
+      available: true,
+      availableFrom: new Date('2026-01-24')
     }
   ];
 
@@ -446,7 +571,7 @@ export const seedDemoData = async () => {
 
   console.log('\n✅ Database seeded successfully!');
   console.log('\nTest accounts (password: password123):');
-  console.log('  Landlords: john.landlord@example.com, sarah.landlord@example.com, mike.landlord@example.com');
+  console.log('  Landlords: john, sarah, mike, hemi and fiona .landlord@example.com');
   console.log('  Renters:   emma.renter@example.com, alex.renter@example.com');
 };
 

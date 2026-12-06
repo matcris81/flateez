@@ -4,6 +4,12 @@ import { authenticate, requireLandlord, AuthRequest } from '../middleware/auth.j
 
 const router = Router();
 
+const REGIONS: Record<string, string[]> = {
+  otago: ['Dunedin', 'Queenstown', 'Wanaka', 'Oamaru', 'Alexandra', 'Cromwell'],
+  wellington: ['Wellington', 'Lower Hutt', 'Upper Hutt', 'Porirua', 'Kapiti'],
+  auckland: ['Auckland']
+};
+
 router.get('/', async (req, res) => {
   try {
     const { city, minPrice, maxPrice, bedrooms, propertyType } = req.query;
@@ -13,6 +19,9 @@ router.get('/', async (req, res) => {
       // Escape user input so it is matched literally, not run as a regular expression
       const pattern = new RegExp(city.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
       filter.$or = [{ 'address.city': pattern }, { 'address.state': pattern }];
+      // Listings store suburb and city, so a region name also matches the cities inside it
+      const regionCities = REGIONS[city.trim().toLowerCase()];
+      if (regionCities) filter.$or.push({ 'address.state': { $in: regionCities } });
     }
     if (minPrice) filter.price = { ...filter.price, $gte: Number(minPrice) };
     if (maxPrice) filter.price = { ...filter.price, $lte: Number(maxPrice) };

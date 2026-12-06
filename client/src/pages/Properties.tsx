@@ -118,8 +118,8 @@ export default function Properties() {
         <input
           type="text"
           className="filter-city"
-          placeholder="Suburb or city"
-          aria-label="Suburb or city"
+          placeholder="Suburb, city or region"
+          aria-label="Suburb, city or region"
           value={filters.city}
           onChange={(e) => handleFilterChange('city', e.target.value)}
         />
