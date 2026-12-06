@@ -118,8 +118,8 @@ export default function Properties() {
         <input
           type="text"
           className="filter-city"
-          placeholder="City"
-          aria-label="City"
+          placeholder="Suburb or city"
+          aria-label="Suburb or city"
           value={filters.city}
           onChange={(e) => handleFilterChange('city', e.target.value)}
         />
@@ -218,7 +218,7 @@ export default function Properties() {
                       {[
                         property.bedrooms === 0 ? 'Studio' : `${property.bedrooms} bed`,
                         `${property.bathrooms} bath`,
-                        property.squareFeet && `${property.squareFeet.toLocaleString()} sq ft`
+                        property.squareFeet && `${property.squareFeet.toLocaleString()} m²`
                       ]
                         .filter(Boolean)
                         .join(', ')}

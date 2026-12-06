@@ -180,12 +180,12 @@ export default function AddProperty() {
               </select>
             </div>
             <div className="field">
-              <label htmlFor="squareFeet">Square feet (optional)</label>
+              <label htmlFor="squareFeet">Floor area in m² (optional)</label>
               <input
                 id="squareFeet"
                 type="number"
                 min="0"
-                placeholder="850"
+                placeholder="85"
                 value={form.squareFeet}
                 onChange={set('squareFeet')}
               />
@@ -200,7 +200,7 @@ export default function AddProperty() {
             <input
               id="street"
               type="text"
-              placeholder="123 Main St, Apt 4B"
+              placeholder="12 Franklin Road"
               value={form.street}
               onChange={set('street')}
               required
@@ -208,16 +208,16 @@ export default function AddProperty() {
           </div>
           <div className="field-grid">
             <div className="field">
-              <label htmlFor="city">City</label>
-              <input id="city" type="text" placeholder="San Francisco" value={form.city} onChange={set('city')} required />
+              <label htmlFor="city">Suburb</label>
+              <input id="city" type="text" placeholder="Ponsonby" value={form.city} onChange={set('city')} required />
             </div>
             <div className="field">
-              <label htmlFor="state">State</label>
-              <input id="state" type="text" placeholder="CA" value={form.state} onChange={set('state')} required />
+              <label htmlFor="state">City</label>
+              <input id="state" type="text" placeholder="Auckland" value={form.state} onChange={set('state')} required />
             </div>
             <div className="field">
-              <label htmlFor="zipCode">ZIP code</label>
-              <input id="zipCode" type="text" placeholder="94110" value={form.zipCode} onChange={set('zipCode')} required />
+              <label htmlFor="zipCode">Postcode</label>
+              <input id="zipCode" type="text" placeholder="1011" value={form.zipCode} onChange={set('zipCode')} required />
             </div>
           </div>
         </div>

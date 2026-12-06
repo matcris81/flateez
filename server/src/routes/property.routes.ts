@@ -9,7 +9,11 @@ router.get('/', async (req, res) => {
     const { city, minPrice, maxPrice, bedrooms, propertyType } = req.query;
     const filter: any = { available: true };
 
-    if (city) filter['address.city'] = new RegExp(city as string, 'i');
+    if (typeof city === 'string' && city.trim()) {
+      // Escape user input so it is matched literally, not run as a regular expression
+      const pattern = new RegExp(city.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      filter.$or = [{ 'address.city': pattern }, { 'address.state': pattern }];
+    }
     if (minPrice) filter.price = { ...filter.price, $gte: Number(minPrice) };
     if (maxPrice) filter.price = { ...filter.price, $lte: Number(maxPrice) };
     if (bedrooms) filter.bedrooms = Number(bedrooms);

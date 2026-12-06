@@ -33,7 +33,7 @@ const propertySchema = new Schema<IProperty>({
     city: { type: String, required: true },
     state: { type: String, required: true },
     zipCode: { type: String, required: true },
-    country: { type: String, default: 'USA' }
+    country: { type: String, default: 'New Zealand' }
   },
   price: { type: Number, required: true },
   bedrooms: { type: Number, required: true },

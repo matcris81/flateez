@@ -206,7 +206,7 @@ export default function PropertyDetail() {
                   <div className="stat-value">
                     {property.squareFeet.toLocaleString()}
                   </div>
-                  <div className="stat-label">Sq Ft</div>
+                  <div className="stat-label">m²</div>
                 </div>
               )}
             </div>
@@ -320,13 +320,13 @@ export default function PropertyDetail() {
                 <strong>Address:</strong> {property.address.street}
               </div>
               <div className="address-line">
-                <strong>City:</strong> {property.address.city}
+                <strong>Suburb:</strong> {property.address.city}
               </div>
               <div className="address-line">
-                <strong>State:</strong> {property.address.state}
+                <strong>City:</strong> {property.address.state}
               </div>
               <div className="address-line">
-                <strong>ZIP Code:</strong> {property.address.zipCode}
+                <strong>Postcode:</strong> {property.address.zipCode}
               </div>
             </div>
           </div>

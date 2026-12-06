@@ -215,7 +215,7 @@ export default function Profile() {
                 type="tel"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                placeholder="555-0123"
+                placeholder="021 123 4567"
               />
             </div>
           </div>
@@ -398,7 +398,7 @@ export default function Profile() {
                       type="text"
                       value={address}
                       onChange={(e) => updateAddress(index, e.target.value)}
-                      placeholder="123 Main St, City, State (2020-2023)"
+                      placeholder="12 Franklin Road, Ponsonby (2020-2023)"
                     />
                     {renterProfile.previousAddresses.length > 1 && (
                       <button
