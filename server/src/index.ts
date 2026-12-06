@@ -1,7 +1,10 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import path from 'path';
 import { connectDB } from './config/database.js';
+import { User } from './models/User.js';
+import { seedDemoData } from './scripts/seed.js';
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
 import propertyRoutes from './routes/property.routes.js';
@@ -12,7 +15,9 @@ import savedRoutes from './routes/saved.routes.js';
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT) || 3000;
+// Loopback by default; the container image sets HOST=0.0.0.0 behind the load balancer.
+const HOST = process.env.HOST || '127.0.0.1';
 
 // Middleware
 app.use(cors({
@@ -34,9 +39,29 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'Rental Connect API is running' });
 });
 
-// Connect to database and start server
-connectDB().then(() => {
-  app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+// In production the built React app is served from the same origin as the API
+const clientDist = process.env.CLIENT_DIST;
+if (clientDist) {
+  app.use(express.static(clientDist, { index: false, maxAge: '1h' }));
+  app.get(/^(?!\/api\/).*/, (req, res) => {
+    res.sendFile(path.join(clientDist, 'index.html'));
   });
+}
+
+const start = async () => {
+  await connectDB();
+
+  if (process.env.SEED_DEMO_DATA === 'true' && (await User.estimatedDocumentCount()) === 0) {
+    console.log('Database is empty, seeding demo data');
+    await seedDemoData();
+  }
+
+  app.listen(PORT, HOST, () => {
+    console.log(`Server running on ${HOST}:${PORT}`);
+  });
+};
+
+start().catch((error) => {
+  console.error('Failed to start server:', error);
+  process.exit(1);
 });

@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import api from '../api/client';
 import { useAuthStore } from '../store/authStore';
+import { HeartIcon } from '../components/icons';
 import './Properties.css';
 
 interface Property {
@@ -18,29 +19,36 @@ interface Property {
 
 export default function Properties() {
   const user = useAuthStore((state) => state.user);
+  const [searchParams] = useSearchParams();
   const [properties, setProperties] = useState<Property[]>([]);
   const [savedProperties, setSavedProperties] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({
-    city: '',
+    city: searchParams.get('city') || '',
     minPrice: '',
     maxPrice: '',
     bedrooms: '',
     propertyType: ''
   });
 
+  // Results update as you type; small debounce keeps requests sane
   useEffect(() => {
-    fetchProperties();
+    const timer = setTimeout(() => fetchProperties(), 300);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters]);
+
+  useEffect(() => {
     if (user) {
       fetchSavedProperties();
     }
   }, [user]);
 
-  const fetchProperties = async () => {
+  const fetchProperties = async (activeFilters = filters) => {
     setLoading(true);
     try {
       const params = Object.fromEntries(
-        Object.entries(filters).filter(([_, value]) => value !== '')
+        Object.entries(activeFilters).filter(([_, value]) => value !== '')
       );
       const { data } = await api.get('/properties', { params });
       setProperties(data);
@@ -54,7 +62,7 @@ export default function Properties() {
   const fetchSavedProperties = async () => {
     try {
       const { data } = await api.get('/saved');
-      const savedIds = new Set(data.map((p: any) => p._id));
+      const savedIds = new Set<string>(data.map((p: any) => p._id));
       setSavedProperties(savedIds);
     } catch (error) {
       console.error('Failed to fetch saved properties');
@@ -91,15 +99,10 @@ export default function Properties() {
   };
 
   const clearFilters = () => {
-    setFilters({
-      city: '',
-      minPrice: '',
-      maxPrice: '',
-      bedrooms: '',
-      propertyType: ''
-    });
-    setTimeout(fetchProperties, 0);
+    setFilters({ city: '', minPrice: '', maxPrice: '', bedrooms: '', propertyType: '' });
   };
+
+  const hasActiveFilters = Object.values(filters).some((v) => v !== '');
 
   const handleFilterChange = (key: string, value: string) => {
     setFilters({ ...filters, [key]: value });
@@ -108,97 +111,75 @@ export default function Properties() {
   return (
     <div className="properties-page">
       <div className="properties-header">
-        <h1>Browse Properties</h1>
-        <p>Find your perfect rental home from our curated listings</p>
+        <h1>Find your next <span className="hl">flat</span></h1>
       </div>
 
-      <div className="filters-section">
-        <div className="filters-header">
-          <h3>Filter Properties</h3>
-          <button onClick={clearFilters} className="clear-filters">
-            Clear All
+      <div className="filter-bar">
+        <input
+          type="text"
+          className="filter-city"
+          placeholder="City"
+          aria-label="City"
+          value={filters.city}
+          onChange={(e) => handleFilterChange('city', e.target.value)}
+        />
+        <input
+          type="number"
+          className="filter-price"
+          placeholder="Min $"
+          aria-label="Minimum price"
+          value={filters.minPrice}
+          onChange={(e) => handleFilterChange('minPrice', e.target.value)}
+        />
+        <input
+          type="number"
+          className="filter-price"
+          placeholder="Max $"
+          aria-label="Maximum price"
+          value={filters.maxPrice}
+          onChange={(e) => handleFilterChange('maxPrice', e.target.value)}
+        />
+        <select
+          aria-label="Bedrooms"
+          value={filters.bedrooms}
+          onChange={(e) => handleFilterChange('bedrooms', e.target.value)}
+        >
+          <option value="">Beds</option>
+          <option value="0">Studio</option>
+          <option value="1">1+</option>
+          <option value="2">2+</option>
+          <option value="3">3+</option>
+          <option value="4">4+</option>
+        </select>
+        <select
+          aria-label="Property type"
+          value={filters.propertyType}
+          onChange={(e) => handleFilterChange('propertyType', e.target.value)}
+        >
+          <option value="">Any type</option>
+          <option value="apartment">Apartment</option>
+          <option value="house">House</option>
+          <option value="condo">Condo</option>
+          <option value="townhouse">Townhouse</option>
+          <option value="studio">Studio</option>
+        </select>
+        {hasActiveFilters && (
+          <button onClick={clearFilters} className="filter-clear">
+            Clear
           </button>
-        </div>
-
-        <div className="filters">
-          <div className="filter-group">
-            <label>City</label>
-            <input
-              type="text"
-              placeholder="e.g. San Francisco"
-              value={filters.city}
-              onChange={(e) => handleFilterChange('city', e.target.value)}
-            />
-          </div>
-
-          <div className="filter-group">
-            <label>Min Price</label>
-            <input
-              type="number"
-              placeholder="$0"
-              value={filters.minPrice}
-              onChange={(e) => handleFilterChange('minPrice', e.target.value)}
-            />
-          </div>
-
-          <div className="filter-group">
-            <label>Max Price</label>
-            <input
-              type="number"
-              placeholder="Any"
-              value={filters.maxPrice}
-              onChange={(e) => handleFilterChange('maxPrice', e.target.value)}
-            />
-          </div>
-
-          <div className="filter-group">
-            <label>Bedrooms</label>
-            <select
-              value={filters.bedrooms}
-              onChange={(e) => handleFilterChange('bedrooms', e.target.value)}
-            >
-              <option value="">Any</option>
-              <option value="0">Studio</option>
-              <option value="1">1+</option>
-              <option value="2">2+</option>
-              <option value="3">3+</option>
-              <option value="4">4+</option>
-            </select>
-          </div>
-
-          <div className="filter-group">
-            <label>Property Type</label>
-            <select
-              value={filters.propertyType}
-              onChange={(e) => handleFilterChange('propertyType', e.target.value)}
-            >
-              <option value="">All Types</option>
-              <option value="apartment">Apartment</option>
-              <option value="house">House</option>
-              <option value="condo">Condo</option>
-              <option value="townhouse">Townhouse</option>
-              <option value="studio">Studio</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="filter-actions">
-          <button onClick={fetchProperties} className="btn-primary">
-            🔍 Search Properties
-          </button>
-        </div>
+        )}
       </div>
 
       {loading ? (
         <div className="loading-state">
           <div className="loading-spinner"></div>
-          <p>Loading properties...</p>
+          <p>Finding flats…</p>
         </div>
       ) : (
         <>
           <div className="results-header">
             <p className="results-count">
-              <strong>{properties.length}</strong> {properties.length === 1 ? 'property' : 'properties'} found
+              <strong>{properties.length}</strong> {properties.length === 1 ? 'place' : 'places'} going right now
             </p>
           </div>
 
@@ -214,7 +195,7 @@ export default function Properties() {
                       {property.images[0] ? (
                         <img src={property.images[0]} alt={property.title} />
                       ) : (
-                        <div className="no-image">🏠 No Image Available</div>
+                        <div className="no-image">No photo yet</div>
                       )}
                       <span className="property-badge">{property.propertyType}</span>
                       {user && user.userType === 'renter' && (
@@ -223,7 +204,7 @@ export default function Properties() {
                           onClick={(e) => toggleSave(property._id, e)}
                           title={savedProperties.has(property._id) ? 'Remove from saved' : 'Save property'}
                         >
-                          {savedProperties.has(property._id) ? '❤️' : '🤍'}
+                          <HeartIcon filled={savedProperties.has(property._id)} />
                         </button>
                       )}
                     </div>
@@ -234,17 +215,13 @@ export default function Properties() {
                       <span className="price-period">/month</span>
                     </div>
                     <div className="details">
-                      <span className="detail-item">
-                        🛏️ {property.bedrooms === 0 ? 'Studio' : `${property.bedrooms} bed`}
-                      </span>
-                      <span className="detail-item">
-                        🚿 {property.bathrooms} bath
-                      </span>
-                      {property.squareFeet && (
-                        <span className="detail-item">
-                          📐 {property.squareFeet} sq ft
-                        </span>
-                      )}
+                      {[
+                        property.bedrooms === 0 ? 'Studio' : `${property.bedrooms} bed`,
+                        `${property.bathrooms} bath`,
+                        property.squareFeet && `${property.squareFeet.toLocaleString()} sq ft`
+                      ]
+                        .filter(Boolean)
+                        .join(', ')}
                     </div>
                     <p className="location">
                       {property.address.city}, {property.address.state}

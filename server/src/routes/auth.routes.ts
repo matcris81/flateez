@@ -1,44 +1,62 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { User } from '../models/User.js';
+import { User, IUser } from '../models/User.js';
+import { getJwtSecret } from '../config/env.js';
 
 const router = Router();
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function signToken(user: IUser) {
+  return jwt.sign({ userId: user._id, userType: user.userType }, getJwtSecret(), {
+    expiresIn: '7d'
+  });
+}
+
+function publicUser(user: IUser) {
+  return {
+    id: user._id,
+    email: user.email,
+    userType: user.userType,
+    firstName: user.firstName,
+    lastName: user.lastName
+  };
+}
 
 router.post('/register', async (req, res) => {
   try {
     const { email, password, userType, firstName, lastName } = req.body;
 
-    const existingUser = await User.findOne({ email });
+    if (!email || !EMAIL_REGEX.test(email)) {
+      return res.status(400).json({ error: 'Please enter a valid email address' });
+    }
+    if (!password || password.length < 8) {
+      return res.status(400).json({ error: 'Password must be at least 8 characters' });
+    }
+    if (!['landlord', 'renter'].includes(userType)) {
+      return res.status(400).json({ error: 'Invalid user type' });
+    }
+    if (!firstName?.trim() || !lastName?.trim()) {
+      return res.status(400).json({ error: 'First and last name are required' });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+    const existingUser = await User.findOne({ email: normalizedEmail });
     if (existingUser) {
       return res.status(400).json({ error: 'Email already registered' });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const user = await User.create({
-      email,
+      email: normalizedEmail,
       password: hashedPassword,
       userType,
-      firstName,
-      lastName
+      firstName: firstName.trim(),
+      lastName: lastName.trim()
     });
 
-    const token = jwt.sign(
-      { userId: user._id, userType: user.userType },
-      process.env.JWT_SECRET!,
-      { expiresIn: '7d' }
-    );
-
-    res.status(201).json({
-      token,
-      user: {
-        id: user._id,
-        email: user.email,
-        userType: user.userType,
-        firstName: user.firstName,
-        lastName: user.lastName
-      }
-    });
+    res.status(201).json({ token: signToken(user), user: publicUser(user) });
   } catch (error) {
     res.status(500).json({ error: 'Registration failed' });
   }
@@ -48,7 +66,11 @@ router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    const user = await User.findOne({ email });
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Email and password are required' });
+    }
+
+    const user = await User.findOne({ email: email.toLowerCase().trim() });
     if (!user) {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
@@ -58,22 +80,7 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-    const token = jwt.sign(
-      { userId: user._id, userType: user.userType },
-      process.env.JWT_SECRET!,
-      { expiresIn: '7d' }
-    );
-
-    res.json({
-      token,
-      user: {
-        id: user._id,
-        email: user.email,
-        userType: user.userType,
-        firstName: user.firstName,
-        lastName: user.lastName
-      }
-    });
+    res.json({ token: signToken(user), user: publicUser(user) });
   } catch (error) {
     res.status(500).json({ error: 'Login failed' });
   }

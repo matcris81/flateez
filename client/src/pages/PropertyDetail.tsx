@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import api from '../api/client';
 import { useAuthStore } from '../store/authStore';
+import { HeartIcon } from '../components/icons';
 import './PropertyDetail.css';
 
 export default function PropertyDetail() {
@@ -18,6 +19,30 @@ export default function PropertyDetail() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isSaved, setIsSaved] = useState(false);
   const [savingProperty, setSavingProperty] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  // Share the server's OG endpoint so Facebook renders a rich preview card;
+  // it redirects browsers straight back to this page.
+  const shareUrl = `${window.location.origin}/api/properties/${id}/share`;
+
+  const shareOnFacebook = () => {
+    const url = encodeURIComponent(shareUrl);
+    window.open(
+      `https://www.facebook.com/sharer/sharer.php?u=${url}`,
+      '_blank',
+      'noopener,width=620,height=520'
+    );
+  };
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard unavailable (e.g. insecure context); nothing to do
+    }
+  };
 
   useEffect(() => {
     fetchProperty();
@@ -137,7 +162,7 @@ export default function PropertyDetail() {
                 <span className="property-type-badge">{property.propertyType}</span>
                 <h1 className="property-title">{property.title}</h1>
                 <div className="property-location-header">
-                  📍 {property.address.street}, {property.address.city},{' '}
+                  {property.address.street}, {property.address.city},{' '}
                   {property.address.state} {property.address.zipCode}
                 </div>
               </div>
@@ -148,7 +173,7 @@ export default function PropertyDetail() {
                   disabled={savingProperty}
                   title={isSaved ? 'Remove from saved' : 'Save property'}
                 >
-                  <span className="save-icon">{isSaved ? '❤️' : '🤍'}</span>
+                  <HeartIcon filled={isSaved} size={18} />
                   <span className="save-text">
                     {isSaved ? 'Saved' : 'Save'}
                   </span>
@@ -165,7 +190,6 @@ export default function PropertyDetail() {
 
             <div className="property-stats">
               <div className="stat-box">
-                <div className="stat-icon">🛏️</div>
                 <div className="stat-value">
                   {property.bedrooms === 0 ? 'Studio' : property.bedrooms}
                 </div>
@@ -174,13 +198,11 @@ export default function PropertyDetail() {
                 </div>
               </div>
               <div className="stat-box">
-                <div className="stat-icon">🚿</div>
                 <div className="stat-value">{property.bathrooms}</div>
                 <div className="stat-label">Bathrooms</div>
               </div>
               {property.squareFeet && (
                 <div className="stat-box">
-                  <div className="stat-icon">📐</div>
                   <div className="stat-value">
                     {property.squareFeet.toLocaleString()}
                   </div>
@@ -195,7 +217,6 @@ export default function PropertyDetail() {
                   property.available ? '' : 'unavailable'
                 }`}
               >
-                {property.available ? '✓' : '✗'}{' '}
                 {property.available
                   ? `Available from ${new Date(
                       property.availableFrom
@@ -228,7 +249,7 @@ export default function PropertyDetail() {
             </div>
           ) : (
             <div className="property-images-section">
-              <div className="no-images">📷 No photos available</div>
+              <div className="no-images">No photos available</div>
             </div>
           )}
 
@@ -312,6 +333,19 @@ export default function PropertyDetail() {
         </div>
 
         <div className="property-sidebar">
+          <div className="share-card">
+            <h3>Share this listing</h3>
+            <p>Post it to a Facebook group or send the link anywhere.</p>
+            <div className="share-actions">
+              <button onClick={shareOnFacebook} className="btn-primary">
+                Share to Facebook
+              </button>
+              <button onClick={copyLink} className="btn-secondary">
+                {copied ? 'Link copied' : 'Copy link'}
+              </button>
+            </div>
+          </div>
+
           <div className="landlord-card">
             <h3>Property Owner</h3>
             <div className="landlord-info">
@@ -325,7 +359,7 @@ export default function PropertyDetail() {
                 </h4>
                 <p>{property.landlordId.email}</p>
                 {property.landlordId.phone && (
-                  <p>📞 {property.landlordId.phone}</p>
+                  <p>{property.landlordId.phone}</p>
                 )}
               </div>
             </div>
@@ -352,7 +386,7 @@ export default function PropertyDetail() {
                   disabled={sending}
                 />
                 <button type="submit" disabled={sending || !message.trim()}>
-                  {sending ? 'Sending...' : '📧 Send Message'}
+                  {sending ? 'Sending…' : 'Send message'}
                 </button>
               </form>
             </div>

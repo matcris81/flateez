@@ -18,9 +18,8 @@ export default function Dashboard() {
   const fetchData = async () => {
     try {
       if (user?.userType === 'landlord') {
-        const { data } = await api.get('/properties');
-        const myProperties = data.filter((p: any) => p.landlordId._id === user.id);
-        setProperties(myProperties);
+        const { data } = await api.get('/properties/mine');
+        setProperties(data);
       } else if (user?.userType === 'renter') {
         const { data } = await api.get('/saved');
         setSavedProperties(data);
@@ -45,11 +44,11 @@ export default function Dashboard() {
         <div>
           <h1>Welcome back, {user?.firstName}!</h1>
           <p className="user-type-badge">
-            {user?.userType === 'landlord' ? '🏠 Landlord' : '🔍 Renter'}
+            {user?.userType === 'landlord' ? 'Landlord' : 'Renter'}
           </p>
         </div>
         {user?.userType === 'landlord' && (
-          <button className="btn-primary">+ Add New Property</button>
+          <Link to="/properties/new" className="btn-primary">+ Add New Property</Link>
         )}
       </div>
 
@@ -75,7 +74,7 @@ export default function Dashboard() {
                           {property.address.city}, {property.address.state}
                         </p>
                         <p className="property-details">
-                          {property.bedrooms} bed • {property.bathrooms} bath
+                          {property.bedrooms} bed, {property.bathrooms} bath
                         </p>
                       </div>
                       <div className="property-item-price">
@@ -91,7 +90,7 @@ export default function Dashboard() {
               ) : (
                 <div className="empty-state">
                   <p>You haven't listed any properties yet</p>
-                  <button className="btn-primary">Create Your First Listing</button>
+                  <Link to="/properties/new" className="btn-primary">Create Your First Listing</Link>
                 </div>
               )}
             </>
@@ -115,7 +114,7 @@ export default function Dashboard() {
                           {property.address.city}, {property.address.state}
                         </p>
                         <p className="property-details">
-                          {property.bedrooms} bed • {property.bathrooms} bath
+                          {property.bedrooms} bed, {property.bathrooms} bath
                         </p>
                       </div>
                       <div className="property-item-price">
@@ -163,7 +162,7 @@ export default function Dashboard() {
             ) : (
               <p className="empty-text">No messages yet</p>
             )}
-            <Link to="/messages" className="view-all-link">View All Messages →</Link>
+            <Link to="/messages" className="view-all-link">See all messages</Link>
           </div>
 
           <div className="sidebar-section stats-section">

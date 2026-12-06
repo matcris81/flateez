@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../api/client';
 import { useAuthStore } from '../store/authStore';
+import { StarIcon } from '../components/icons';
 import './RenterDetail.css';
 
 export default function RenterDetail() {
@@ -103,7 +104,7 @@ export default function RenterDetail() {
                 </div>
                 {renter.renterProfile?.rating && (
                   <div className="rating-large">
-                    {'⭐'.repeat(Math.round(renter.renterProfile.rating))}
+                    <StarIcon size={16} className="star-icon" />
                     <span className="rating-text">
                       {renter.renterProfile.rating.toFixed(1)} / 5.0
                     </span>
@@ -130,7 +131,6 @@ export default function RenterDetail() {
             <div className="info-grid">
               {renter.renterProfile?.yearsOfExperience && (
                 <div className="info-item">
-                  <div className="info-icon">📅</div>
                   <div>
                     <div className="info-label">Rental Experience</div>
                     <div className="info-value">
@@ -141,7 +141,6 @@ export default function RenterDetail() {
               )}
               {renter.renterProfile?.employmentStatus && (
                 <div className="info-item">
-                  <div className="info-icon">💼</div>
                   <div>
                     <div className="info-label">Employment</div>
                     <div className="info-value">
@@ -151,7 +150,6 @@ export default function RenterDetail() {
                 </div>
               )}
               <div className="info-item">
-                <div className="info-icon">🐾</div>
                 <div>
                   <div className="info-label">Pets</div>
                   <div className="info-value">
@@ -163,7 +161,6 @@ export default function RenterDetail() {
                 </div>
               </div>
               <div className="info-item">
-                <div className="info-icon">🚭</div>
                 <div>
                   <div className="info-label">Smoking</div>
                   <div className="info-value">
@@ -180,7 +177,7 @@ export default function RenterDetail() {
               <div className="address-list">
                 {renter.renterProfile.previousAddresses.map((address: string, idx: number) => (
                   <div key={idx} className="address-item">
-                    📍 {address}
+                    {address}
                   </div>
                 ))}
               </div>
@@ -192,7 +189,7 @@ export default function RenterDetail() {
               <h2>References</h2>
               <div className="references-info">
                 <p className="references-available">
-                  ✓ <strong>{renter.renterProfile.references.length} verified references</strong> available
+                  <strong>{renter.renterProfile.references.length} verified references</strong> available
                 </p>
                 <p className="references-note">
                   Reference contact information will be shared upon request after initial contact.
@@ -200,7 +197,6 @@ export default function RenterDetail() {
                 <div className="references-preview">
                   {renter.renterProfile.references.map((ref: any, idx: number) => (
                     <div key={idx} className="reference-preview-card">
-                      <div className="reference-icon">👤</div>
                       <div>
                         <div className="reference-type">{ref.relationship}</div>
                         <div className="reference-status">Verified</div>
@@ -244,7 +240,7 @@ export default function RenterDetail() {
                   disabled={sending}
                 />
                 <button type="submit" disabled={sending || !message.trim()}>
-                  {sending ? 'Sending...' : '📧 Send Message'}
+                  {sending ? 'Sending…' : 'Send message'}
                 </button>
               </form>
             </div>

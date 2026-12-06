@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/client';
+import { StarIcon } from '../components/icons';
 import './Renters.css';
 
 interface Renter {
@@ -46,11 +47,6 @@ export default function Renters() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const applyFilters = () => {
-    // Trigger re-render by updating state
-    setRenters([...renters]);
   };
 
   const filteredRenters = renters.filter((renter) => {
@@ -99,108 +95,55 @@ export default function Renters() {
   return (
     <div className="renters-page">
       <div className="renters-header">
-        <h1>Find Renters</h1>
-        <p>Browse profiles of potential tenants looking for their next home</p>
+        <h1>Who's looking</h1>
+        <p>People hunting for their next place. Say hi.</p>
       </div>
 
-      <div className="filters-section">
-        <div className="filters-header">
-          <h3>Filter Renters</h3>
-          <button onClick={clearFilters} className="clear-filters">
-            Clear All
+      <div className="filter-bar">
+        <select
+          aria-label="Pets"
+          value={filters.hasPets}
+          onChange={(e) => setFilters({ ...filters, hasPets: e.target.value })}
+        >
+          <option value="">Pets</option>
+          <option value="yes">Has pets</option>
+          <option value="no">No pets</option>
+        </select>
+        <select
+          aria-label="Smoking"
+          value={filters.smoker}
+          onChange={(e) => setFilters({ ...filters, smoker: e.target.value })}
+        >
+          <option value="">Smoking</option>
+          <option value="yes">Smoker</option>
+          <option value="no">Non-smoker</option>
+        </select>
+        <input
+          type="number"
+          className="filter-price"
+          placeholder="Min yrs"
+          aria-label="Minimum years of rental experience"
+          min="0"
+          value={filters.minExperience}
+          onChange={(e) => setFilters({ ...filters, minExperience: e.target.value })}
+        />
+        {(filters.hasPets || filters.smoker || filters.minExperience) && (
+          <button onClick={clearFilters} className="filter-clear">
+            Clear
           </button>
-        </div>
-
-        <div className="filters">
-          <div className="filter-group">
-            <label>Pets</label>
-            <select
-              value={filters.hasPets}
-              onChange={(e) =>
-                setFilters({ ...filters, hasPets: e.target.value })
-              }
-            >
-              <option value="">Any</option>
-              <option value="yes">Has Pets</option>
-              <option value="no">No Pets</option>
-            </select>
-          </div>
-
-          <div className="filter-group">
-            <label>Smoking</label>
-            <select
-              value={filters.smoker}
-              onChange={(e) =>
-                setFilters({ ...filters, smoker: e.target.value })
-              }
-            >
-              <option value="">Any</option>
-              <option value="yes">Smoker</option>
-              <option value="no">Non-Smoker</option>
-            </select>
-          </div>
-
-          <div className="filter-group">
-            <label>Min. Experience (years)</label>
-            <input
-              type="number"
-              placeholder="0"
-              min="0"
-              value={filters.minExperience}
-              onChange={(e) =>
-                setFilters({ ...filters, minExperience: e.target.value })
-              }
-            />
-          </div>
-        </div>
-
-        <div className="active-filters">
-          {filters.hasPets && (
-            <span className="active-filter">
-              {filters.hasPets === 'yes' ? 'Has Pets' : 'No Pets'}
-              <button
-                onClick={() => setFilters({ ...filters, hasPets: '' })}
-                className="remove-filter"
-              >
-                ✕
-              </button>
-            </span>
-          )}
-          {filters.smoker && (
-            <span className="active-filter">
-              {filters.smoker === 'yes' ? 'Smoker' : 'Non-Smoker'}
-              <button
-                onClick={() => setFilters({ ...filters, smoker: '' })}
-                className="remove-filter"
-              >
-                ✕
-              </button>
-            </span>
-          )}
-          {filters.minExperience && (
-            <span className="active-filter">
-              {filters.minExperience}+ years experience
-              <button
-                onClick={() => setFilters({ ...filters, minExperience: '' })}
-                className="remove-filter"
-              >
-                ✕
-              </button>
-            </span>
-          )}
-        </div>
+        )}
       </div>
 
       {loading ? (
         <div className="loading-state">
           <div className="loading-spinner"></div>
-          <p>Loading renters...</p>
+          <p>Finding people…</p>
         </div>
       ) : (
         <>
           <div className="results-header">
             <p className="results-count">
-              <strong>{filteredRenters.length}</strong> {filteredRenters.length === 1 ? 'renter' : 'renters'} found
+              <strong>{filteredRenters.length}</strong> {filteredRenters.length === 1 ? 'person' : 'people'} looking
             </p>
           </div>
 
@@ -224,7 +167,7 @@ export default function Renters() {
                       <h3>{renter.firstName} {renter.lastName[0]}.</h3>
                       {renter.renterProfile?.rating && (
                         <div className="rating">
-                          {'⭐'.repeat(Math.round(renter.renterProfile.rating))}
+                          <StarIcon size={14} className="star-icon" />
                           <span className="rating-text">
                             {renter.renterProfile.rating.toFixed(1)}
                           </span>
@@ -239,43 +182,19 @@ export default function Renters() {
                   </div>
 
                   <div className="renter-info">
-                    {renter.bio && (
-                      <p className="renter-bio">{renter.bio}</p>
-                    )}
-                    
-                    <div className="renter-stats">
-                      {renter.renterProfile?.yearsOfExperience && (
-                        <div className="stat-item">
-                          <span className="stat-icon">📅</span>
-                          <div>
-                            <div className="stat-label">Experience</div>
-                            <div className="stat-value">{renter.renterProfile.yearsOfExperience} years</div>
-                          </div>
-                        </div>
-                      )}
-                      {renter.renterProfile?.employmentStatus && (
-                        <div className="stat-item">
-                          <span className="stat-icon">💼</span>
-                          <div>
-                            <div className="stat-label">Employment</div>
-                            <div className="stat-value">{renter.renterProfile.employmentStatus}</div>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
                     <div className="renter-badges">
                       {renter.renterProfile?.hasPets ? (
-                        <span className="badge badge-neutral">🐾 Has Pets</span>
+                        <span className="badge badge-neutral">Has pets</span>
                       ) : (
-                        <span className="badge badge-positive">No Pets</span>
+                        <span className="badge badge-positive">No pets</span>
                       )}
                       {renter.renterProfile?.smoker === false && (
-                        <span className="badge badge-positive">🚭 Non-Smoker</span>
+                        <span className="badge badge-positive">Non-smoker</span>
                       )}
                       {renter.renterProfile?.references && renter.renterProfile.references.length > 0 && (
                         <span className="badge badge-highlight">
-                          ✓ {renter.renterProfile.references.length} References
+                          {renter.renterProfile.references.length}{' '}
+                          {renter.renterProfile.references.length === 1 ? 'reference' : 'references'}
                         </span>
                       )}
                     </div>

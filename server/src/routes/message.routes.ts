@@ -23,11 +23,23 @@ router.get('/', authenticate, async (req: AuthRequest, res) => {
 router.post('/', authenticate, async (req: AuthRequest, res) => {
   try {
     const { receiverId, propertyId, content } = req.body;
+
+    const trimmed = typeof content === 'string' ? content.trim() : '';
+    if (!trimmed) {
+      return res.status(400).json({ error: 'Message cannot be empty' });
+    }
+    if (trimmed.length > 5000) {
+      return res.status(400).json({ error: 'Message is too long (max 5000 characters)' });
+    }
+    if (!receiverId || receiverId === req.userId) {
+      return res.status(400).json({ error: 'Invalid recipient' });
+    }
+
     const message = await Message.create({
       senderId: req.userId,
       receiverId,
       propertyId,
-      content
+      content: trimmed
     });
 
     res.status(201).json(message);

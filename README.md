@@ -1,4 +1,4 @@
-# Rental Connect
+# Flateez
 
 A platform connecting landlords and renters to discover and connect with each other.
 

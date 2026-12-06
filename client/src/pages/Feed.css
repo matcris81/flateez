@@ -1,0 +1,147 @@
+.feed-page {
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.feed-header {
+  margin-bottom: 2rem;
+}
+
+.feed-header h1 {
+  font-size: clamp(2.25rem, 4.5vw, 3rem);
+  margin-bottom: 0.25rem;
+}
+
+.feed-header p {
+  color: var(--muted);
+}
+
+.feed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.feed-item {
+  background: var(--canvas);
+  border: 1.5px solid var(--line-deep);
+  border-radius: 20px;
+  padding: 1.25rem;
+  box-shadow: 0 2px 0 var(--line);
+}
+
+.feed-item-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.875rem;
+}
+
+.feed-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--sun);
+  color: var(--on-sun);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.875rem;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.feed-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.feed-item-who p {
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.feed-time {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+/* Listing items */
+
+.feed-listing {
+  display: block;
+}
+
+.feed-photo {
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--cloud-deep);
+}
+
+.feed-photo img {
+  width: 100%;
+  height: 340px;
+  object-fit: cover;
+  display: block;
+  transition: opacity 0.15s;
+}
+
+.feed-listing:hover .feed-photo img {
+  opacity: 0.92;
+}
+
+.feed-listing-info {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem 0.25rem 0.125rem;
+}
+
+.feed-listing-info h3 {
+  font-size: 1.0625rem;
+}
+
+.feed-listing-price {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.feed-listing-price span {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* Renter items */
+
+.feed-renter {
+  display: block;
+  background: var(--cloud);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  transition: background 0.15s;
+}
+
+.feed-renter:hover {
+  background: var(--cloud-deep);
+}
+
+.feed-renter-bio {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.feed-renter-meta {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .feed-photo img {
+    height: 240px;
+  }
+}

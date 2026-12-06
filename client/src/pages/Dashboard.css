@@ -9,19 +9,19 @@
   align-items: flex-start;
   margin-bottom: 2rem;
   padding-bottom: 1.5rem;
-  border-bottom: 2px solid #e5e7eb;
+  border-bottom: 2px solid var(--border);
 }
 
 .dashboard-header h1 {
   font-size: 2rem;
-  color: #1f2937;
+  color: var(--ink);
   margin-bottom: 0.5rem;
 }
 
 .user-type-badge {
   display: inline-block;
   padding: 0.375rem 0.75rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--door);
   color: white;
   border-radius: 1rem;
   font-size: 0.875rem;
@@ -44,7 +44,7 @@
   background: white;
   border-radius: 0.75rem;
   padding: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1.5px solid var(--border);
 }
 
 .section-header {
@@ -56,12 +56,12 @@
 
 .section-header h2 {
   font-size: 1.5rem;
-  color: #1f2937;
+  color: var(--ink);
 }
 
 .count-badge {
-  background: #e0e7ff;
-  color: #4f46e5;
+  background: var(--primary-light);
+  color: var(--primary);
   padding: 0.25rem 0.625rem;
   border-radius: 1rem;
   font-size: 0.875rem;
@@ -79,33 +79,33 @@
   justify-content: space-between;
   align-items: center;
   padding: 1.25rem;
-  background: #f9fafb;
+  background: var(--surface-2);
   border-radius: 0.5rem;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border);
   transition: all 0.2s;
 }
 
 .property-item:hover {
   background: white;
-  border-color: #2563eb;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-  transform: translateY(-2px);
+  border-color: var(--primary);
+  border: 1.5px solid var(--border);
+  transform: none;
 }
 
 .property-item-info h3 {
-  color: #1f2937;
+  color: var(--ink);
   font-size: 1.125rem;
   margin-bottom: 0.5rem;
 }
 
 .property-location {
-  color: #6b7280;
+  color: var(--muted);
   font-size: 0.875rem;
   margin-bottom: 0.25rem;
 }
 
 .property-details {
-  color: #9ca3af;
+  color: #a3aba6;
   font-size: 0.875rem;
 }
 
@@ -120,11 +120,11 @@
 .property-item-price .price {
   font-size: 1.5rem;
   font-weight: bold;
-  color: #2563eb;
+  color: var(--primary);
 }
 
 .property-item-price .period {
-  color: #6b7280;
+  color: var(--muted);
   font-size: 0.875rem;
 }
 
@@ -137,19 +137,19 @@
 }
 
 .status.available {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--success-bg);
+  color: var(--primary-dark);
 }
 
 .status.unavailable {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--danger-bg);
+  color: var(--danger);
 }
 
 .empty-state {
   text-align: center;
   padding: 3rem 1rem;
-  color: #6b7280;
+  color: var(--muted);
 }
 
 .empty-state p {
@@ -167,12 +167,12 @@
   background: white;
   border-radius: 0.75rem;
   padding: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1.5px solid var(--border);
 }
 
 .sidebar-section h3 {
   font-size: 1.125rem;
-  color: #1f2937;
+  color: var(--ink);
   margin-bottom: 1rem;
 }
 
@@ -187,20 +187,20 @@
   display: flex;
   gap: 0.75rem;
   padding: 0.75rem;
-  background: #f9fafb;
+  background: var(--surface-2);
   border-radius: 0.5rem;
   transition: background 0.2s;
 }
 
 .message-preview:hover {
-  background: #f3f4f6;
+  background: var(--surface-2);
 }
 
 .message-avatar {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--door);
   color: white;
   display: flex;
   align-items: center;
@@ -217,13 +217,13 @@
 
 .message-sender {
   font-weight: 600;
-  color: #1f2937;
+  color: var(--ink);
   font-size: 0.875rem;
   margin-bottom: 0.25rem;
 }
 
 .message-text {
-  color: #6b7280;
+  color: var(--muted);
   font-size: 0.875rem;
   margin-bottom: 0.25rem;
   overflow: hidden;
@@ -232,12 +232,12 @@
 }
 
 .message-time {
-  color: #9ca3af;
+  color: #a3aba6;
   font-size: 0.75rem;
 }
 
 .empty-text {
-  color: #9ca3af;
+  color: #a3aba6;
   font-size: 0.875rem;
   text-align: center;
   padding: 1rem;
@@ -246,7 +246,7 @@
 .view-all-link {
   display: block;
   text-align: center;
-  color: #2563eb;
+  color: var(--primary);
   font-size: 0.875rem;
   font-weight: 500;
   padding: 0.5rem;
@@ -254,16 +254,7 @@
 }
 
 .view-all-link:hover {
-  color: #1d4ed8;
-}
-
-.stats-section {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-}
-
-.stats-section h3 {
-  color: white;
+  color: var(--primary-dark);
 }
 
 .stats-grid {
@@ -273,32 +264,31 @@
 }
 
 .stat-card {
-  background: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(10px);
-  padding: 1rem;
-  border-radius: 0.5rem;
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  padding: 1rem 0.5rem;
+  border-radius: var(--radius-control);
   text-align: center;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
 }
 
-.stat-value {
-  font-size: 1.75rem;
-  font-weight: bold;
-  color: white;
+.stat-card .stat-value {
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 700;
+  color: var(--door);
 }
 
-.stat-label {
-  font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.9);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+.stat-card .stat-label {
+  font-size: 0.8125rem;
+  color: var(--muted);
 }
 
 .loading {
   text-align: center;
   padding: 3rem;
-  color: #6b7280;
+  color: var(--muted);
   font-size: 1.125rem;
 }

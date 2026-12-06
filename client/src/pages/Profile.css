@@ -9,12 +9,12 @@
 
 .profile-header h1 {
   font-size: 2rem;
-  color: #1f2937;
+  color: var(--ink);
   margin-bottom: 0.5rem;
 }
 
 .profile-header p {
-  color: #6b7280;
+  color: var(--muted);
   font-size: 1rem;
 }
 
@@ -26,34 +26,34 @@
 
 .success-banner-top {
   padding: 1rem 1.5rem;
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--success-bg);
+  color: var(--primary-dark);
   border-radius: 0.75rem;
   font-weight: 600;
   text-align: center;
   margin-bottom: 1.5rem;
-  border: 2px solid #a7f3d0;
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+  border: 2px solid var(--success-bg);
+  box-shadow: none;
   animation: slideDown 0.3s ease-out;
 }
 
 .error-banner-top {
   padding: 1rem 1.5rem;
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--danger-bg);
+  color: var(--danger);
   border-radius: 0.75rem;
   font-weight: 600;
   text-align: center;
   margin-bottom: 1.5rem;
-  border: 2px solid #fecaca;
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
+  border: 2px solid var(--danger-bg);
+  box-shadow: none;
   animation: slideDown 0.3s ease-out;
 }
 
 @keyframes slideDown {
   from {
     opacity: 0;
-    transform: translateY(-20px);
+    transform: none;
   }
   to {
     opacity: 1;
@@ -65,15 +65,15 @@
   background: white;
   padding: 2rem;
   border-radius: 0.75rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1.5px solid var(--border);
 }
 
 .form-section h2 {
   font-size: 1.5rem;
-  color: #1f2937;
+  color: var(--ink);
   margin-bottom: 1.5rem;
   padding-bottom: 0.75rem;
-  border-bottom: 2px solid #e5e7eb;
+  border-bottom: 2px solid var(--border);
 }
 
 .form-grid {
@@ -91,7 +91,7 @@
 
 .form-group label {
   font-weight: 600;
-  color: #374151;
+  color: var(--ink-soft);
   font-size: 0.875rem;
 }
 
@@ -99,7 +99,7 @@
 .form-group textarea,
 .form-group select {
   padding: 0.75rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 0.5rem;
   font-size: 0.9375rem;
   transition: all 0.2s;
@@ -109,18 +109,18 @@
 .form-group textarea:focus,
 .form-group select:focus {
   outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  border-color: var(--primary);
+  box-shadow: var(--ring);
 }
 
 .form-group small {
-  color: #6b7280;
+  color: var(--muted);
   font-size: 0.8125rem;
 }
 
 .disabled-input {
-  background: #f3f4f6;
-  color: #6b7280;
+  background: var(--surface-2);
+  color: var(--muted);
   cursor: not-allowed;
 }
 
@@ -129,9 +129,9 @@
   align-items: center;
   gap: 1.5rem;
   padding: 1.5rem;
-  background: #f9fafb;
+  background: var(--surface-2);
   border-radius: 0.75rem;
-  border: 2px dashed #d1d5db;
+  border: 2px dashed var(--border-strong);
 }
 
 .avatar-preview {
@@ -144,7 +144,7 @@
   border-radius: 50%;
   object-fit: cover;
   border: 4px solid white;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: none;
 }
 
 .upload-controls {
@@ -155,14 +155,14 @@
 
 .upload-btn {
   padding: 0.75rem 1.5rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--door);
   color: white !important;
   border-radius: 0.5rem;
   font-weight: 600;
   font-size: 0.9375rem;
   cursor: pointer;
   transition: all 0.2s;
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+  box-shadow: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -172,15 +172,15 @@
 }
 
 .upload-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  transform: none;
+  box-shadow: none;
 }
 
 .remove-photo-btn {
   padding: 0.75rem 1.5rem;
   background: white;
-  color: #dc2626;
-  border: 2px solid #fecaca;
+  color: var(--danger);
+  border: 2px solid var(--danger-bg);
   border-radius: 0.5rem;
   font-weight: 600;
   font-size: 0.9375rem;
@@ -195,8 +195,8 @@
 }
 
 .remove-photo-btn:hover {
-  background: #fee2e2;
-  border-color: #fca5a5;
+  background: var(--danger-bg);
+  border-color: var(--danger-bg);
 }
 
 .checkbox-group {
@@ -210,14 +210,14 @@
   justify-content: center;
   cursor: pointer;
   padding: 1.25rem 1.75rem;
-  border: 3px solid #e5e7eb;
+  border: 3px solid var(--border);
   border-radius: 1rem;
   background: white;
   width: 100%;
   position: relative;
   user-select: none;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  box-shadow: none;
 }
 
 .checkbox-label::before {
@@ -226,7 +226,7 @@
   inset: 0;
   border-radius: 1rem;
   padding: 3px;
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: var(--door);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -235,8 +235,8 @@
 }
 
 .checkbox-label:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+  transform: none;
+  box-shadow: none;
 }
 
 .checkbox-label:hover::before {
@@ -254,16 +254,16 @@
 
 .checkbox-label span {
   font-weight: 600;
-  color: #374151;
+  color: var(--ink-soft);
   font-size: 1.0625rem;
   line-height: 1.5;
   transition: all 0.3s;
 }
 
 .checkbox-label:has(input:checked) {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-color: #667eea;
-  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.35);
+  background: var(--door);
+  border-color: var(--primary);
+  box-shadow: none;
   transform: translateY(-2px) scale(1.02);
 }
 
@@ -291,8 +291,8 @@
   width: 40px;
   height: 40px;
   border-radius: 0.5rem;
-  background: #fee2e2;
-  color: #dc2626;
+  background: var(--danger-bg);
+  color: var(--danger);
   font-size: 1.125rem;
   display: flex;
   align-items: center;
@@ -302,15 +302,15 @@
 }
 
 .remove-btn:hover {
-  background: #fecaca;
-  transform: scale(1.05);
+  background: var(--danger-bg);
+  transform: none;
 }
 
 .add-btn {
   padding: 0.75rem 1.5rem;
-  background: #f0f9ff;
-  color: #2563eb;
-  border: 1px dashed #2563eb;
+  background: var(--primary-tint);
+  color: var(--primary);
+  border: 1px dashed var(--primary);
   border-radius: 0.5rem;
   font-weight: 500;
   transition: all 0.2s;
@@ -318,7 +318,7 @@
 }
 
 .add-btn:hover {
-  background: #dbeafe;
+  background: var(--primary-light);
   border-style: solid;
 }
 
@@ -328,7 +328,7 @@
   justify-content: flex-end;
   padding-top: 1rem;
   margin-top: 1rem;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--border);
 }
 
 .form-actions {
@@ -349,10 +349,10 @@
   align-items: center;
   justify-content: center;
   letter-spacing: 0.025em;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--door);
   color: white;
   border: none;
-  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.35);
+  box-shadow: none;
   position: relative;
   overflow: hidden;
 }
@@ -361,14 +361,14 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+  background: var(--door);
   opacity: 0;
   transition: opacity 0.3s;
 }
 
 .save-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.5);
+  transform: none;
+  box-shadow: none;
 }
 
 .save-btn:hover:not(:disabled)::before {
@@ -384,7 +384,7 @@
   opacity: 0.6;
   cursor: not-allowed;
   transform: none;
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+  box-shadow: none;
 }
 
 @media (max-width: 768px) {

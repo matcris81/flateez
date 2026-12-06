@@ -1,4 +1,6 @@
 import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import bcrypt from 'bcryptjs';
 import { connectDB } from '../config/database.js';
 import { User } from '../models/User.js';
@@ -6,11 +8,7 @@ import { Property } from '../models/Property.js';
 
 dotenv.config();
 
-const seedData = async () => {
-  try {
-    await connectDB();
-    console.log('Connected to MongoDB');
-
+export const seedDemoData = async () => {
     // Clear existing data
     await User.deleteMany({});
     await Property.deleteMany({});
@@ -603,12 +601,16 @@ const seedData = async () => {
     console.log('\nRenters:');
     console.log('  - emma.renter@example.com / password123');
     console.log('  - alex.renter@example.com / password123');
-
-    process.exit(0);
-  } catch (error) {
-    console.error('Error seeding database:', error);
-    process.exit(1);
-  }
 };
 
-seedData();
+const isCli = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
+
+if (isCli) {
+  connectDB()
+    .then(seedDemoData)
+    .then(() => process.exit(0))
+    .catch((error) => {
+      console.error('Error seeding database:', error);
+      process.exit(1);
+    });
+}

@@ -15,40 +15,41 @@ export default function Layout() {
       <nav className="navbar">
         <div className="nav-container">
           <Link to="/" className="logo">
-            <span className="logo-icon">🏠</span>
-            <span className="logo-text">Rental Connect</span>
+            flateez<span className="logo-dot">.</span>
           </Link>
-          
+
           <div className="nav-center">
-            <Link 
-              to="/properties" 
+            <Link
+              to="/feed"
+              className={`nav-link ${isActive('/feed') ? 'active' : ''}`}
+            >
+              Noticeboard
+            </Link>
+            <Link
+              to="/properties"
               className={`nav-link ${isActive('/properties') ? 'active' : ''}`}
             >
-              <span className="nav-icon">🏢</span>
-              <span>Properties</span>
+              Flats
             </Link>
-            <Link 
-              to="/renters" 
+            <Link
+              to="/renters"
               className={`nav-link ${isActive('/renters') ? 'active' : ''}`}
             >
-              <span className="nav-icon">👥</span>
-              <span>Renters</span>
+              People
             </Link>
             {user && (
               <>
-                <Link 
-                  to="/dashboard" 
+                <Link
+                  to="/dashboard"
                   className={`nav-link ${isActive('/dashboard') ? 'active' : ''}`}
                 >
-                  <span className="nav-icon">📊</span>
-                  <span>Dashboard</span>
+                  Dashboard
                 </Link>
-                <Link 
-                  to="/messages" 
+                <Link
+                  to="/messages"
                   className={`nav-link ${isActive('/messages') ? 'active' : ''}`}
                 >
-                  <span className="nav-icon">💬</span>
-                  <span>Messages</span>
+                  Messages
                 </Link>
               </>
             )}
@@ -57,9 +58,10 @@ export default function Layout() {
           <div className="nav-right">
             {user ? (
               <div className="user-menu">
-                <Link to="/profile" className="user-profile-link">
+                <Link to="/profile" className="user-profile-link" title="Edit profile">
                   <div className="user-avatar">
-                    {user.firstName[0]}{user.lastName[0]}
+                    {user.firstName[0]}
+                    {user.lastName[0]}
                   </div>
                   <div className="user-info">
                     <span className="user-name">{user.firstName}</span>
@@ -72,16 +74,31 @@ export default function Layout() {
               </div>
             ) : (
               <div className="auth-buttons">
-                <Link to="/login" className="login-btn">Login</Link>
-                <Link to="/register" className="signup-btn">Sign Up</Link>
+                <Link to="/login" className="login-btn">Log in</Link>
+                <Link to="/register" className="signup-btn">Sign up</Link>
               </div>
             )}
           </div>
         </div>
       </nav>
+
       <main className="main-content">
         <Outlet />
       </main>
+
+      <footer className="footer">
+        <div className="footer-container">
+          <div className="footer-brand">
+            flateez<span className="logo-dot">.</span>
+          </div>
+          <p className="footer-tagline">For flats, and the people in them.</p>
+          <div className="footer-links">
+            <Link to="/properties">Flats</Link>
+            <Link to="/renters">People</Link>
+            <Link to="/register">Join</Link>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

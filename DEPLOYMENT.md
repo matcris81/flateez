@@ -1,192 +1,57 @@
-# Deployment Guide for Vercel
+# Deploying Flateez to AWS
 
-This guide will help you deploy the Rental Connect application to Vercel.
+Every push to `main` builds a Docker image, pushes it to ECR and rolls it out to ECS.
+The GitHub workflow signs in to AWS with GitHub's identity provider (OIDC), so no AWS keys are stored in GitHub.
 
-## Prerequisites
+## How it fits together
 
-1. A Vercel account (sign up at https://vercel.com)
-2. Vercel CLI installed: `npm install -g vercel`
-3. A MongoDB Atlas account for the database (https://www.mongodb.com/cloud/atlas)
+```
+Browser --HTTPS--> CloudFront --HTTP--> Load balancer --> ECS Fargate task
+                                         (accepts         ├── app    (Express API + built React client, port 3000)
+                                          CloudFront       └── mongo  (listens on 127.0.0.1 only, data on encrypted EFS)
+                                          traffic only)
+```
 
-## Step 1: Set Up MongoDB Atlas
+Everything is defined in `infra/flateez.yml` (one CloudFormation stack, region `ap-southeast-2`):
 
-1. Go to https://www.mongodb.com/cloud/atlas
-2. Create a free cluster
-3. Create a database user with a password
-4. Whitelist all IP addresses (0.0.0.0/0) for Vercel
-5. Get your connection string (it looks like: `mongodb+srv://username:password@cluster.mongodb.net/rental-connect`)
+- **ECR** repository `flateez`, scanned on push, keeps the last 15 images
+- **ECS** cluster and service `flateez`: one Fargate task (0.5 vCPU, 1 GB)
+- **MongoDB** runs next to the app in the same task, reachable only from inside it, with a password stored in Secrets Manager (`flateez/mongo`). Its data is on encrypted EFS with daily AWS Backup, so it survives redeploys.
+- **JWT signing key** is in Secrets Manager (`flateez/jwt-secret`)
+- **CloudFront** provides the HTTPS URL. The load balancer's security group only admits CloudFront's origin-facing IP ranges.
+- **IAM role** `flateez-github-deploy` can only be assumed by `main` in `matcris81/flateez`, and can only push this image and update this service.
 
-## Step 2: Deploy Backend (API)
+Deploys stop the old task before starting the new one, because two MongoDB processes must never share the data files. Expect about a minute of downtime per deploy.
 
-### Option A: Deploy from CLI
+## Everyday use
 
-1. Navigate to the project root:
+Push to `main`. Progress shows in the repo's **Actions** tab.
+
+## Changing infrastructure
+
 ```bash
-cd /path/to/your/project
+export AWS_PROFILE=flattey AWS_REGION=ap-southeast-2
+aws cloudformation deploy --stack-name flateez --template-file infra/flateez.yml \
+  --capabilities CAPABILITY_NAMED_IAM --parameter-overrides DesiredCount=1
 ```
 
-2. Deploy the backend:
+Always pass `DesiredCount=1`. The template defaults to 0, which is only for the very first deploy before any image exists.
+
+## Demo data
+
+With `SeedDemoData=true` (the default), the app seeds demo users and listings the first time it starts against an empty database. All demo accounts use the password `password123`, for example `sarah.landlord@example.com` and `emma.renter@example.com`. The site is public, so anyone can log in with them. Set `SeedDemoData=false` and clear the database before using it for real people.
+
+## Logs and debugging
+
 ```bash
-vercel --prod
+aws logs tail /ecs/flateez --follow
+aws ecs execute-command --cluster flateez --task <task-id> --container app --interactive --command sh
 ```
 
-3. Set environment variables in Vercel dashboard:
-   - Go to your project settings
-   - Navigate to "Environment Variables"
-   - Add these variables:
-     - `MONGODB_URI`: Your MongoDB Atlas connection string
-     - `JWT_SECRET`: A random secure string (e.g., generate with `openssl rand -base64 32`)
-     - `NODE_ENV`: `production`
-     - `PORT`: `3000`
+`execute-command` needs the Session Manager plugin installed locally.
 
-### Option B: Deploy from GitHub
+## Known limits
 
-1. Push your code to GitHub
-2. Go to https://vercel.com/new
-3. Import your repository
-4. Configure:
-   - **Framework Preset**: Other
-   - **Root Directory**: Leave as `.` (root)
-   - **Build Command**: `cd server && npm install && npm run build`
-   - **Output Directory**: `server/dist`
-   - **Install Command**: `npm install`
-
-5. Add environment variables (same as above)
-
-## Step 3: Deploy Frontend
-
-1. Update the API URL in your frontend:
-
-Create `client/.env.production`:
-```
-VITE_API_URL=https://your-backend-url.vercel.app
-```
-
-2. Update `client/src/api/client.ts`:
-```typescript
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api'
-});
-```
-
-3. Deploy the frontend:
-
-### Option A: From CLI
-```bash
-cd client
-vercel --prod
-```
-
-### Option B: From GitHub (Recommended)
-
-1. Create a new Vercel project for the frontend
-2. Import your repository
-3. Configure:
-   - **Framework Preset**: Vite
-   - **Root Directory**: `client`
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-   - **Install Command**: `npm install`
-
-4. Add environment variable:
-   - `VITE_API_URL`: Your backend Vercel URL (e.g., `https://your-api.vercel.app`)
-
-## Step 4: Seed the Database
-
-After deployment, seed your database:
-
-1. Clone your repo locally
-2. Update `server/.env` with your production MongoDB URI
-3. Run:
-```bash
-cd server
-npm run seed
-```
-
-## Alternative: Deploy as Monorepo
-
-If you want to deploy both frontend and backend together:
-
-1. Update `vercel.json` in the root:
-```json
-{
-  "version": 2,
-  "builds": [
-    {
-      "src": "client/package.json",
-      "use": "@vercel/static-build",
-      "config": {
-        "distDir": "dist"
-      }
-    },
-    {
-      "src": "server/src/index.ts",
-      "use": "@vercel/node"
-    }
-  ],
-  "routes": [
-    {
-      "src": "/api/(.*)",
-      "dest": "server/src/index.ts"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "client/$1"
-    }
-  ]
-}
-```
-
-2. Deploy:
-```bash
-vercel --prod
-```
-
-## Important Notes
-
-1. **CORS**: Make sure your backend allows requests from your frontend domain
-2. **Environment Variables**: Never commit `.env` files to Git
-3. **MongoDB**: Use MongoDB Atlas (cloud) instead of local MongoDB
-4. **Build Time**: First deployment may take a few minutes
-
-## Troubleshooting
-
-### Backend Issues
-- Check Vercel function logs in the dashboard
-- Ensure MongoDB connection string is correct
-- Verify all environment variables are set
-
-### Frontend Issues
-- Check that `VITE_API_URL` points to your backend
-- Ensure CORS is configured correctly on the backend
-- Check browser console for errors
-
-### Database Connection
-- Whitelist all IPs (0.0.0.0/0) in MongoDB Atlas
-- Use the correct connection string format
-- Test connection locally first
-
-## Post-Deployment
-
-1. Test all features:
-   - User registration/login
-   - Property listings
-   - Renter profiles
-   - Messaging
-
-2. Run the seed script to populate data
-
-3. Monitor logs in Vercel dashboard
-
-## Custom Domain (Optional)
-
-1. Go to your Vercel project settings
-2. Navigate to "Domains"
-3. Add your custom domain
-4. Update DNS records as instructed
-
-## Support
-
-For issues, check:
-- Vercel Documentation: https://vercel.com/docs
-- MongoDB Atlas Documentation: https://docs.atlas.mongodb.com/
+- The hop from CloudFront to the load balancer is plain HTTP. Encrypting it needs a domain and an ACM certificate on the load balancer.
+- One task only. Scaling out needs a separate database (for example DocumentDB) instead of the sidecar.
+- CloudFormation updates reset the task definition to the image tagged `latest`, which is always the most recent build from `main`.
